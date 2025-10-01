@@ -7,10 +7,10 @@ public class Constants {
     public static final int BOARD_WIDTH = 40;
     public static final int BOARD_HEIGHT = 20;
     
-    public static final int GAME_SPEED_SLOW = 200;
-    public static final int GAME_SPEED_NORMAL = 150;
-    public static final int GAME_SPEED_FAST = 100;
-    public static final int GAME_SPEED_EXTREME = 50;
+    public static final int GAME_SPEED_SLOW = 1000;   // 1 movimiento por segundo
+    public static final int GAME_SPEED_NORMAL = 800;  // ~1.25 movimientos por segundo
+    public static final int GAME_SPEED_FAST = 500;
+    public static final int GAME_SPEED_EXTREME = 300;
     
     public static final int MAX_PLAYERS = 4;
     public static final int MIN_PLAYERS = 2;

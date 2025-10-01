@@ -47,10 +47,10 @@ public class InputHandler {
             switch (Character.toLowerCase(key)) {
                 case 'r':
                     client.sendReady();
-                    System.out.println("Ready signal sent!");
+                    // Don't print in raw mode - interferes with rendering
                     break;
                 case 'q':
-                    System.out.println("Quitting game...");
+                    // Don't print in raw mode - just quit
                     client.stop();
                     break;
                 case '\033':

@@ -1073,6 +1073,106 @@ The project successfully meets all requirements while maintaining code quality a
 
 ---
 
+## 11. Critical Bugs Fixed and Solutions
+
+### 11.1 ObjectOutputStream Caching Issue
+
+**Problem:**
+When broadcasting GameState to multiple clients, the first client would receive outdated state (missing other players' snakes).
+
+**Root Cause:**
+`ObjectOutputStream` maintains an internal cache of serialized objects. When the same object reference is sent multiple times:
+- First write: Serializes the complete object
+- Subsequent writes: Sends only a reference to the cached version
+
+This caused clients to receive references to stale GameState objects.
+
+**Solution:**
+```java
+// ClientHandler.java
+public void sendMessage(Message message) {
+    out.writeObject(message);
+    out.flush();
+    out.reset(); // Clear cache - CRITICAL for correct serialization
+}
+```
+
+The `reset()` method clears the ObjectOutputStream cache, forcing full serialization on every send.
+
+---
+
+### 11.2 GameState Collection Serialization
+
+**Problem:**
+`getSnakes()` returned `snakes.values()` - a view collection that doesn't serialize consistently.
+
+**Solution:**
+```java
+// GameState.java
+public Collection<Snake> getSnakes() {
+    return new ArrayList<>(snakes.values()); // Return a copy for proper serialization
+}
+```
+
+Creating a new ArrayList ensures consistent serialization across all network transmissions.
+
+---
+
+### 11.3 Safe Starting Positions
+
+**Problem:**
+Snakes spawned too close to walls, causing immediate collisions.
+
+**Solution:**
+```java
+// GameServer.java - Safe spawn positions
+switch (playerIndex % 4) {
+    case 0: startPos = new Position(10, 5);          // Top-left, safe
+    case 1: startPos = new Position(WIDTH - 10, 5);  // Top-right, safe
+    case 2: startPos = new Position(10, HEIGHT - 6); // Bottom-left, safe
+    case 3: startPos = new Position(WIDTH - 10, HEIGHT - 6); // Bottom-right, safe
+}
+```
+
+Positions account for 4-segment snake body extending left from head position.
+
+---
+
+### 11.4 GUI Initialization Order
+
+**Problem:**
+GUI window created after network connection, missing initial state updates.
+
+**Solution:**
+```java
+// GameClientGUI.java
+// Create window FIRST
+window = new GameWindow();
+window.setVisible(true);
+
+// THEN connect (window ready to receive updates)
+connect(ip, port, name);
+```
+
+Ensures window is ready to process incoming GameState messages immediately.
+
+---
+
+### 11.5 Game Speed Configuration
+
+**Problem:**
+Initial speed too fast (150ms), causing difficult gameplay and instant collisions.
+
+**Solution:**
+```java
+// Constants.java
+public static final int GAME_SPEED_NORMAL = 800; // ~1.25 moves/second
+```
+
+Slower speed provides better gameplay experience and time for player reactions.
+
+---
+
 ## Appendix A: Class Diagram
 
 ```

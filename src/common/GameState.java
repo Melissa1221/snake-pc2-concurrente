@@ -52,7 +52,8 @@ public class GameState implements Serializable {
     }
     
     public Collection<Snake> getSnakes() {
-        return snakes.values();
+        // Return a copy to ensure proper serialization
+        return new ArrayList<>(snakes.values());
     }
     
     public void addFruit(Fruit fruit) {

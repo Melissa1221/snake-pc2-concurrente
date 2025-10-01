@@ -178,7 +178,11 @@ public class GameClient {
                     System.out.println("  R - Ready to start");
                     System.out.println("  Q - Quit");
                     System.out.println("\nPress R when ready to start the game!");
-                    
+
+                    // Enable raw mode for immediate key capture
+                    utils.TerminalUtils.enableRawMode();
+                    utils.TerminalUtils.hideCursor();
+
                     inputHandler.start();
                 } else {
                     System.out.println("Failed to connect. Press Enter to retry or type 'quit' to exit.");
@@ -203,6 +207,10 @@ public class GameClient {
         inputHandler.stop();
         networkManager.stop();
         renderer.cleanup();
+
+        // Restore terminal settings
+        utils.TerminalUtils.disableRawMode();
+        utils.TerminalUtils.showCursor();
     }
     
     public boolean isConnected() {
@@ -223,6 +231,8 @@ public class GameClient {
     
     public void stop() {
         running = false;
+        utils.TerminalUtils.disableRawMode();
+        utils.TerminalUtils.showCursor();
         disconnect();
     }
     

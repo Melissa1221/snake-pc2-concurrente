@@ -17,32 +17,43 @@ public class GameLogic {
     
     public void updateGame() {
         GameState gameState = server.getGameState();
-        
+
         if (!gameState.isGameRunning()) return;
-        
+
+        // Update directions first
+        for (Snake snake : gameState.getSnakes()) {
+            if (snake.isAlive()) {
+                snake.updateDirection();
+            }
+        }
+
+        // Then move and check collisions
         for (Snake snake : gameState.getSnakes()) {
             if (!snake.isAlive()) continue;
-            
-            snake.updateDirection();
+
             Position oldHead = snake.getHead();
             snake.move();
             Position newHead = snake.getHead();
-            
+
+            // Check wall collision
             if (gameState.isWall(newHead)) {
                 handleCollision(snake, "wall");
                 continue;
             }
-            
+
+            // Check self collision
             if (snake.checkSelfCollision()) {
                 handleCollision(snake, "self");
                 continue;
             }
-            
+
+            // Check collision with other snakes
             if (gameState.checkSnakeCollision(snake.getPlayerId(), newHead)) {
                 handleCollision(snake, "snake");
                 continue;
             }
-            
+
+            // Check fruit collision
             Fruit eatenFruit = gameState.checkFruitCollision(newHead);
             if (eatenFruit != null) {
                 handleFruitEaten(snake, eatenFruit);
@@ -50,20 +61,20 @@ public class GameLogic {
                 snake.removeTail();
             }
         }
-        
+
         maintainFruits();
-        
+
         checkGameOver();
     }
     
     private void handleCollision(Snake snake, String collisionType) {
         snake.setAlive(false);
-        
+
         Message collisionMsg = new Message(MessageType.COLLISION);
         collisionMsg.put("playerId", snake.getPlayerId());
         collisionMsg.put("collisionType", collisionType);
         server.broadcastMessage(collisionMsg);
-        
+
         System.out.println("Player " + snake.getPlayerName() + " collided with " + collisionType);
     }
     

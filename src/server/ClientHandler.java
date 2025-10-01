@@ -54,10 +54,11 @@ public class ClientHandler {
     
     public void sendMessage(Message message) {
         if (!running || out == null) return;
-        
+
         try {
             out.writeObject(message);
             out.flush();
+            out.reset(); // Clear ObjectOutputStream cache to avoid sending stale object references
         } catch (IOException e) {
             System.err.println("Error sending message to " + playerId + ": " + e.getMessage());
             close();

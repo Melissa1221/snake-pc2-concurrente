@@ -22,21 +22,23 @@ public class Snake implements Serializable {
         this.playerName = playerName;
         this.body = new LinkedList<>();
         this.body.add(startPosition);
-        this.currentDirection = Direction.NONE;
-        this.nextDirection = Direction.NONE;
+        // Start with RIGHT direction so snakes don't crash immediately
+        this.currentDirection = Direction.RIGHT;
+        this.nextDirection = Direction.RIGHT;
         this.score = 0;
         this.alive = true;
         this.bodyChar = bodyChar;
         this.color = color;
-        
+
+        // Build initial body extending to the left
         for (int i = 1; i <= 3; i++) {
             body.add(new Position(startPosition.getX() - i, startPosition.getY()));
         }
     }
     
     public void move() {
-        if (!alive || currentDirection == Direction.NONE) return;
-        
+        if (!alive) return;
+
         Position head = getHead();
         Position newHead = head.move(currentDirection);
         body.addFirst(newHead);

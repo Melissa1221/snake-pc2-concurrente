@@ -168,5 +168,49 @@ snake-pc2/
 - Ensure stable network connection
 - Reduce number of concurrent players if lagging
 
+## 🎮 Client Versions
+
+### Terminal Client
+```bash
+./run_client.sh
+```
+- ANSI color terminal interface
+- Requires raw mode support
+- Lightweight and fast
+
+### GUI Client (Recommended)
+```bash
+./run_client_gui.sh
+```
+- Java Swing graphical interface
+- Cross-platform (Windows/Linux/macOS)
+- No terminal configuration needed
+- Visual scoreboard and animations
+
+---
+
+## 🔧 Key Technical Solutions
+
+### ObjectOutputStream Cache Management
+The most critical bug fix: calling `out.reset()` after each message to prevent sending stale object references.
+
+### Safe Spawn Positions
+Players spawn at safe distances from walls (positions 10,5 / 30,5 / etc.) accounting for 4-segment snake bodies.
+
+### Proper Serialization
+`GameState.getSnakes()` returns `new ArrayList<>()` instead of collection views for consistent network serialization.
+
+### GUI-First Initialization
+Window created before network connection to ensure all state updates are received.
+
+---
+
+## 📚 Documentation
+
+- **README.md** - Quick start guide (this file)
+- **TECHNICAL_DOCUMENTATION.md** - Complete technical details, architecture, and solutions
+
+---
+
 ## 📄 License
 Academic project for educational purposes.

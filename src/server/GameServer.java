@@ -104,26 +104,67 @@ public class GameServer {
             return;
         }
         
-        Position startPos = gameState.getRandomEmptyPosition();
-        if (startPos == null) {
-            startPos = new Position(5 + (playerCounter * 5) % 30, 10);
+        // Calculate safe starting positions for each player
+        // Each snake has 4 segments (head + 3 body), body extends to the left
+        // So we need at least X=5 to avoid left wall (positions 5,4,3,2 with wall at 0)
+        Position startPos;
+        int playerIndex = playerCounter - 1; // 0-based index
+
+        switch (playerIndex % 4) {
+            case 0: // Top-left area - safe distance from walls
+                startPos = new Position(10, 5);
+                break;
+            case 1: // Top-right area - safe distance from walls
+                startPos = new Position(Constants.BOARD_WIDTH - 10, 5);
+                break;
+            case 2: // Bottom-left area - safe distance from walls
+                startPos = new Position(10, Constants.BOARD_HEIGHT - 6);
+                break;
+            case 3: // Bottom-right area - safe distance from walls
+                startPos = new Position(Constants.BOARD_WIDTH - 10, Constants.BOARD_HEIGHT - 6);
+                break;
+            default:
+                startPos = new Position(15, 10);
         }
-        
+
         char bodyChar = Constants.PLAYER_CHARS[playerCounter % Constants.PLAYER_CHARS.length];
         String color = Constants.PLAYER_COLORS[playerCounter % Constants.PLAYER_COLORS.length];
-        
+
         Snake snake = new Snake(playerId, playerName, startPos, bodyChar, color);
         gameState.addSnake(snake);
-        
+
+
+        // First, send player ID to the connecting client
+        Message yourIdMsg = new Message(MessageType.PLAYER_JOINED);
+        yourIdMsg.put("playerId", playerId);
+        yourIdMsg.put("playerName", playerName);
+        yourIdMsg.put("bodyChar", bodyChar);
+        yourIdMsg.put("color", color);
+        sendToClient(playerId, yourIdMsg);
+
+        // Then broadcast to all other clients
         Message joinedMsg = new Message(MessageType.PLAYER_JOINED);
         joinedMsg.put("playerId", playerId);
         joinedMsg.put("playerName", playerName);
         joinedMsg.put("bodyChar", bodyChar);
         joinedMsg.put("color", color);
-        broadcastMessage(joinedMsg);
-        
-        sendGameState(playerId);
-        
+
+        for (String clientId : clients.keySet()) {
+            if (!clientId.equals(playerId)) {
+                sendToClient(clientId, joinedMsg);
+            }
+        }
+
+        // Send current state to ALL clients when a new player joins
+        // Small delay to ensure snake is fully added
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        broadcastGameState();
+
         System.out.println("Player connected: " + playerName + " (" + playerId + ")");
     }
     
@@ -148,14 +189,26 @@ public class GameServer {
     }
     
     private void startGame() {
-        gameState.setGameRunning(true);
-        gameLogic.initializeLevel(gameState.getLevel());
-        
         Message startMsg = new Message(MessageType.GAME_START);
         startMsg.put("level", gameState.getLevel());
         broadcastMessage(startMsg);
-        
-        System.out.println("Game started with " + clients.size() + " players");
+
+        System.out.println("Game starting with " + clients.size() + " players...");
+
+        // Initialize level and broadcast initial state
+        gameLogic.initializeLevel(gameState.getLevel());
+        broadcastGameState();
+
+        // Delay before actually starting the game loop
+        new Thread(() -> {
+            try {
+                Thread.sleep(2000); // 2 second delay
+                gameState.setGameRunning(true);
+                System.out.println("Game started!");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
     }
     
     private void startGameLoop() {
@@ -175,9 +228,12 @@ public class GameServer {
     }
     
     public void broadcastGameState() {
-        Message stateMsg = new Message(MessageType.GAME_STATE);
-        stateMsg.put("gameState", gameState);
-        broadcastMessage(stateMsg);
+        // Send a fresh message to each client to avoid ObjectOutputStream caching
+        for (ClientHandler client : clients.values()) {
+            Message stateMsg = new Message(MessageType.GAME_STATE);
+            stateMsg.put("gameState", gameState);
+            client.sendMessage(stateMsg);
+        }
     }
     
     public void sendToClient(String playerId, Message message) {
