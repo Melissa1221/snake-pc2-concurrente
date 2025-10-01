@@ -88,14 +88,20 @@
 ┌──────────────────────────────────────┐
 │         TECHNOLOGY STACK             │
 ├──────────────────────────────────────┤
-│ Language:     Java 8+                │
+│ Language:     Java 17+               │
 │ Networking:   java.net.Socket        │
 │ Concurrency:  java.util.concurrent   │
 │ Serialization: java.io.Serializable  │
-│ UI:           ANSI Escape Sequences  │
+│ UI:           ANSI/Swing GUI         │
 │ Build:        javac (no external)    │
 └──────────────────────────────────────┘
 ```
+
+**System Requirements:**
+- Java 17 or higher (tested with Java 17)
+- Minimum 512MB RAM
+- Network connectivity for multiplayer
+- Terminal with ANSI support (for terminal client) or GUI support (Swing)
 
 ---
 

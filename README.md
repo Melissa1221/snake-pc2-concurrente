@@ -21,9 +21,11 @@ A beautiful terminal-based multiplayer Snake game built with Java, featuring rea
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Java 8 or higher
+- **Java 17 or higher** (tested with Java 17)
 - Terminal with ANSI color support
 - Network connection for multiplayer
+
+> ⚠️ **Important**: This project requires Java 17 or higher. If you encounter `UnsupportedClassVersionError`, upgrade your Java version.
 
 ### Compilation
 ```bash
@@ -142,7 +144,7 @@ snake-pc2/
 - Institution: School of Computer Science
 
 ## 📝 Requirements Met
-- ✅ Java 8+ implementation
+- ✅ Java 17+ implementation
 - ✅ Raw socket networking (no external libraries)
 - ✅ Beautiful terminal interface
 - ✅ Multiplayer support (2-4 players)
